@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#14100e">
+  <title>Path of Exile 2 — Релиз 1.0</title>
+  <style>
+:root {
+  color-scheme: dark;
+  --paper: #fff3df;
+  --gold: #efbd82;
+  --line: #e8ba8552;
+  font: 100%/1.5 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: #14100e;
+  color: var(--paper);
+}
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 63% 28%, #743e29, transparent 70%),
+    #14100e url("https://etalongame.com/wp-content/uploads/eg-video-previews/BwYNNQJO-AE/960x540.webp") center / cover no-repeat;
+}
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, #190f0c63, #0b0807c9),
+    linear-gradient(0deg, #0c0807 0%, transparent 65%);
+}
+#trailer-shell {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: max(100vw, 177.78vh);
+  height: max(100vh, 56.25vw);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  pointer-events: none;
+}
+#trailer-shell.playing { opacity: 1; }
+#trailer-shell iframe { width: 100%; height: 100%; border: 0; }
+header, footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem 1rem;
+  padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 5vw, 5rem);
+}
+header { border-bottom: 1px solid var(--line); }
+footer { border-top: 1px solid var(--line); }
+.brand { font: bold .9rem Georgia, serif; letter-spacing: .18em; }
+.brand b, em { color: var(--gold); }
+a { color: var(--paper); text-underline-offset: .25em; }
+a:hover { color: var(--gold); }
+button {
+  cursor: pointer;
+  background: #241811;
+  color: var(--paper);
+  border: 1px solid var(--line);
+  padding: .5rem .85rem;
+  font: inherit;
+}
+button:hover { border-color: var(--gold); }
+main { display: grid; place-items: center; padding: 3rem 1rem; text-align: center; }
+.content { width: min(100%, 48rem); text-shadow: 0 2px 18px #0b0604; }
+.eyebrow {
+  margin: 0 0 .75rem;
+  color: var(--gold);
+  font-weight: 650;
+  font-size: .9rem;
+  text-transform: uppercase;
+  letter-spacing: .22em;
+}
+h1 { margin: 0; font: 500 clamp(2.5rem, 8.5vw, 7rem)/.98 Georgia, serif; }
+h1 em { font-style: normal; }
+.date { margin: 1.3rem 0 2.2rem; }
+.countdown {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(.32rem, 1.25vw, .75rem);
+  width: min(100%, 36rem);
+  margin-inline: auto;
+}
+.countdown div {
+  display: grid;
+  align-content: center;
+  gap: .5rem;
+  min-height: clamp(5rem, 13vw, 8.5rem);
+  padding: .7rem .15rem;
+  border: 1px solid var(--line);
+  border-top-color: #efbd82a5;
+  background: linear-gradient(160deg, #37251be8, #130d0bbf);
+}
+.countdown strong {
+  font: 400 clamp(1.7rem, 5.7vw, 4rem)/1 Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.countdown span { color: var(--gold); font-size: .875rem; }
+  </style>
+
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <div id="trailer-shell"><div id="trailer"></div></div>
+  </div>
+  <header>
+    <span class="brand">PATH OF EXILE <b>II</b></span>
+    <a href="https://store.steampowered.com/news/app/2694490/view/698783137904199598">О релизе</a>
+  </header>
+  <main>
+    <div class="content">
+      <p class="eyebrow"><span id="status" role="status">Полный релиз 1.0</span></p>
+      <h1>Path of Exile <em>II</em></h1>
+      <p class="date"><time id="release" datetime="2026-12-11T22:00:00+03:00">11 декабря 2026 · 22:00 МСК</time></p>
+      <div class="countdown" role="timer" aria-label="До выхода игры">
+        <div><strong>–</strong><span>дни</span></div>
+        <div><strong>–</strong><span>часы</span></div>
+        <div><strong>–</strong><span>минуты</span></div>
+        <div><strong>–</strong><span>секунды</span></div>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <a href="https://www.youtube.com/watch?v=BwYNNQJO-AE" target="_blank" rel="noopener">Смотреть трейлер</a>
+    <button id="toggle" type="button" hidden>Пауза фона</button>
+  </footer>
+  <script>
+const release = Date.parse(document.querySelector('#release').dateTime);
+const clock = document.querySelector('.countdown');
+const digits = [...clock.querySelectorAll('strong')];
+const status = document.querySelector('#status');
+
+function updateClock() {
+  const remaining = Math.max(0, Math.ceil((release - Date.now()) / 1000));
+  const parts = [
+    Math.floor(remaining / 86400),
+    Math.floor(remaining / 3600) % 24,
+    Math.floor(remaining / 60) % 60,
+    remaining % 60,
+  ];
+  parts.forEach((value, index) => {
+    const formatted = String(value).padStart(2, '0');
+    if (digits[index].textContent !== formatted) digits[index].textContent = formatted;
+  });
+  if (remaining === 0) {
+    status.textContent = 'Игра вышла';
+    clock.setAttribute('aria-label', 'Отсчёт завершён');
+    return;
+  }
+  setTimeout(updateClock, 250);
+}
+
+updateClock();
+
+const toggle = document.querySelector('#toggle');
+const shell = document.querySelector('#trailer-shell');
+const trailerId = 'BwYNNQJO-AE';
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+if (location.protocol === 'http:' || location.protocol === 'https:') {
+  window.onYouTubeIframeAPIReady = () => {
+    const player = new YT.Player('trailer', {
+      videoId: trailerId,
+      playerVars: {
+        controls: 0,
+        disablekb: 1,
+        playsinline: 1,
+        loop: 1,
+        playlist: trailerId,
+        origin: location.origin,
+      },
+      events: {
+        onReady({ target }) {
+          target.getIframe().tabIndex = -1;
+          target.mute();
+          toggle.hidden = false;
+          toggle.textContent = 'Включить фон';
+          if (!reducedMotion.matches) target.playVideo();
+        },
+        onStateChange({ data }) {
+          if (data === YT.PlayerState.PLAYING) {
+            shell.classList.add('playing');
+            toggle.textContent = 'Пауза фона';
+          } else if (data === YT.PlayerState.PAUSED || data === YT.PlayerState.ENDED) {
+            toggle.textContent = 'Включить фон';
+          }
+        },
+        onError() {
+          shell.classList.remove('playing');
+          toggle.hidden = true;
+        },
+      },
+    });
+
+    toggle.addEventListener('click', () => {
+      const state = player.getPlayerState();
+      if (state === YT.PlayerState.PLAYING || state === YT.PlayerState.BUFFERING) {
+        player.pauseVideo();
+      } else {
+        player.playVideo();
+      }
+    });
+  };
+
+  const script = document.createElement('script');
+  script.src = 'https://www.youtube.com/iframe_api';
+  document.head.append(script);
+}
+  </script>
+</body>
+</html>
